@@ -171,7 +171,9 @@ async function addFiles(files) {
       if (!$('#fTitle').value && !$('#fSender').value) $('#fTitle').value = f.name.replace(/\.pdf$/i, '').replace(/[_-]+/g, ' ');
     } else {
       var img = await loadImage(f);
-      S.fImgs.push({ id: uid(), data: scaled(img, IMG_MAX, IMG_Q), thumb: scaled(img, THUMB_MAX, THUMB_Q), isNew: true });
+      var doc = window.Scan ? await Scan.edit(img) : img; // Zuschneiden & Scan-Filter
+      if (!doc) continue;
+      S.fImgs.push({ id: uid(), data: scaled(doc, IMG_MAX, IMG_Q), thumb: scaled(doc, THUMB_MAX, THUMB_Q), isNew: true });
     }
   }
   renderFormImgs();
