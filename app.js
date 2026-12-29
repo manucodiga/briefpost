@@ -246,17 +246,57 @@ function fillCatFilter() {
   $('#fltCat').innerHTML = '<option value="">Alle Kategorien</option>' + all.map(function (c) { return '<option>' + esc(c) + '</option>'; }).join('');
   $('#fltCat').value = v;
 }
-function renderBackupBanner() {
-  getMeta('lastBackup').then(function (lb) {
-    var b = $('#backupBanner'), n = S.letters.length;
-    var due = n > 0 && (!lb || (Date.now() - new Date(lb)) > 14 * 86400000);
-    b.hidden = !due;
-    if (due) {
-      b.innerHTML = (lb ? 'Letztes Backup vor ' + Math.floor((Date.now() - new Date(lb)) / 86400000) + ' Tagen.' : 'Noch kein Backup gemacht.') +
-        ' Deine Briefe sind nur auf diesem iPhone gespeichert.<button class="btn" id="bannerBackup">Jetzt Backup erstellen</button>';
-      $('#bannerBackup').onclick = makeBackup;
-    }
+async function renderBackupBanner() {
+  var el = $('#backupBanner'), st = await backupStatus();
+  if (st.due) {
+    el.innerHTML = '⚠️ ' + esc(bkText(st)) + ' Die Daten sind nur auf diesem iPhone gespeichert.<button class="btn" id="bannerBackup">Jetzt Backup erstellen</button>';
+    el.hidden = false;
+    $('#bannerBackup').onclick = makeBackup;
+  } else el.hidden = true;
+}
+
+// ---------------------------------------------------------------- Backup-Erinnerung
+function bkCfg() {
+  var s = S.settings || {};
+  return { days: s.bkDays || 7, count: s.bkCount === undefined ? 10 : s.bkCount };
+}
+async function backupStatus() {
+  var last = await getMeta('lastBackup'), lastChange = await getMeta('lastChange');
+  var n = 0;
+  (await DB.all('letters')).forEach(function (x) {
+    var t = [x.modified, x.created, x.doneAt].filter(Boolean).sort().pop();
+    if (!last || (t && t > last)) n++;
   });
+  var days = last ? Math.floor((Date.now() - new Date(last).getTime()) / 864e5) : null;
+  var c = bkCfg();
+  var changed = (!!lastChange || n > 0) && (!last || (lastChange && lastChange > last) || n > 0);
+  var due = changed && (days === null || days >= c.days || (c.count > 0 && n >= c.count));
+  return { last: last, days: days, n: n, due: due };
+}
+function bkText(st) {
+  var n = st.n + (st.n === 1 ? ' Eintrag' : ' Einträge');
+  if (!st.last) return 'Noch kein Backup erstellt' + (st.n ? ' (' + n + ').' : '.');
+  return 'Letztes Backup vor ' + st.days + (st.days === 1 ? ' Tag' : ' Tagen') + (st.n ? ', seither ' + n + ' neu oder geändert.' : '.');
+}
+function sheetOpen() { return !!document.querySelector('.sheet:not([hidden])') || !$('#modal').hidden; }
+// Fragt beim Öffnen der App (höchstens einmal pro Tag) nach einem Backup, wenn eines fällig ist.
+async function maybeBackupPrompt(force, intro) {
+  try {
+    var st = await backupStatus();
+    if (!force && (!st.due || sheetOpen() || (await getMeta('backupSnooze')) === todayISO())) return;
+    if (force && sheetOpen()) return;
+    var go = await modal('<p><b>💾 ' + esc(intro || 'Backup fällig') + '</b></p><p>' + esc(bkText(st)) +
+      ' Deine Daten sind nur auf diesem iPhone gespeichert.</p><p class="small muted">Tippe auf «Jetzt sichern», dann «Teilen / Sichern» → «In Dateien sichern» → Proton Drive.</p>',
+      [{ label: 'Jetzt sichern', value: true, cls: 'primary' }, { label: 'Später', value: false }]);
+    if (go) await makeBackup();
+    else await setMeta('backupSnooze', todayISO());
+  } catch (e) { /* Erinnerung darf die App nie blockieren */ }
+}
+async function renderBackupInfo() {
+  var st = await backupStatus(), c = bkCfg();
+  $('#backupInfo').textContent = (st.last ? 'Letztes Backup: ' + fmtDateTime(st.last) + '.' : 'Noch kein Backup erstellt.') +
+    (st.n ? ' Seither ' + st.n + (st.n === 1 ? ' Eintrag' : ' Einträge') + ' neu oder geändert.' : '');
+  $('#sBkDays').value = String(c.days); $('#sBkCount').value = String(c.count);
 }
 async function refresh() {
   S.letters = await DB.all('letters');
@@ -425,7 +465,7 @@ async function deliverFile(blob, name, label) {
 // ---------------------------------------------------------------- Einstellungen & Backup
 function renderSettings() {
   $('#sCats').value = S.cats.join('\n');
-  getMeta('lastBackup').then(function (lb) { $('#backupInfo').textContent = lb ? 'Letztes Backup: ' + fmtDateTime(lb) : 'Noch kein Backup erstellt.'; });
+  renderBackupInfo();
   if (navigator.storage && navigator.storage.estimate) navigator.storage.estimate().then(function (e) {
     $('#storageInfo').textContent = S.letters.length + ' Briefe · belegt ca. ' + (e.usage / 1048576).toFixed(1) + ' MB';
   });
@@ -513,7 +553,11 @@ function bind() {
   $('#importBtn').onclick = function () { $('#importFile').click(); };
   $('#importFile').onchange = function () { var f = this.files[0]; this.value = ''; if (f) importBackup(f); };
   // Fristen neu bewerten, wenn die App nach Stunden wieder geöffnet wird
-  document.addEventListener('visibilitychange', function () { if (!document.hidden) renderOpen(); });
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) { renderOpen(); setTimeout(function () { maybeBackupPrompt(); }, 600); } });
+  $('#sBkDays').onchange = $('#sBkCount').onchange = async function () {
+    S.settings.bkDays = +$('#sBkDays').value; S.settings.bkCount = +$('#sBkCount').value;
+    await setMeta('settings', S.settings); toast('Erinnerung gespeichert'); renderBackupBanner(); renderBackupInfo();
+  };
 }
 
 (async function init() {
@@ -522,5 +566,6 @@ function bind() {
     if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(function () {});
     await load(); bind(); await refresh();
     if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () {});
+    setTimeout(function () { maybeBackupPrompt(); }, 800);
   } catch (e) { errBox(e); }
 })();
