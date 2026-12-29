@@ -2,7 +2,7 @@
    Alle Daten bleiben auf dem Gerät (IndexedDB). Kein Server, kein Konto. */
 'use strict';
 
-var DEFAULT_CATS = ['Rechnung', 'Steuern', 'Versicherung / Krankenkasse', 'Bank / Finanzen', 'Behörde / Gemeinde', 'Gesundheit / Arzt',
+var DEFAULT_CATS = ['Rechnung', 'Steuern', 'Versicherung / Krankenkasse', 'Bank / Finanzen', 'Behörde / Gemeinde', 'Betreibungsamt', 'Inkassobüro', 'Gesundheit / Arzt',
   'Wohnung / Vermieter', 'Fahrzeug', 'Verträge / Abos', 'Arbeit', 'Persönlich', 'Werbung', 'Sonstiges'];
 var IMG_MAX = 1800, IMG_Q = 0.72, THUMB_MAX = 220, THUMB_Q = 0.6, PDF_MAX = 15 * 1024 * 1024;
 
@@ -95,6 +95,15 @@ async function load() {
   S.letters = await DB.all('letters');
   S.settings = (await getMeta('settings')) || {};
   S.cats = (S.settings.cats && S.settings.cats.length) ? S.settings.cats : DEFAULT_CATS.slice();
+  // Neu hinzugekommene Standard-Kategorien einmalig auch in eine eigene Liste einfügen (nach «Behörde / Gemeinde»)
+  if (S.settings.cats && (S.settings.catsVer || 1) < 2) {
+    ['Inkassobüro', 'Betreibungsamt'].forEach(function (c) {
+      if (S.cats.indexOf(c) >= 0) return;
+      var i = S.cats.indexOf('Behörde / Gemeinde');
+      S.cats.splice(i >= 0 ? i + 1 : Math.max(0, S.cats.length - 1), 0, c);
+    });
+    S.settings.cats = S.cats; S.settings.catsVer = 2; await setMeta('settings', S.settings);
+  }
 }
 
 // ---------------------------------------------------------------- Bilder & PDFs
@@ -549,7 +558,7 @@ function bind() {
   $('#sCatsSave').onclick = async function () {
     var cats = $('#sCats').value.split('\n').map(function (s) { return s.trim(); }).filter(Boolean);
     if (!cats.length) { toast('Mindestens eine Kategorie'); return; }
-    S.cats = cats; S.settings.cats = cats; await setMeta('settings', S.settings); fillCatFilter(); toast('Kategorien gespeichert');
+    S.cats = cats; S.settings.cats = cats; S.settings.catsVer = 2; await setMeta('settings', S.settings); fillCatFilter(); toast('Kategorien gespeichert');
   };
   $('#backupBtn').onclick = makeBackup;
   $('#importBtn').onclick = function () { $('#importFile').click(); };

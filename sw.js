@@ -1,5 +1,5 @@
 // Offline-Cache. Nach Änderungen an der App die Versionsnummer erhöhen.
-var CACHE = 'briefpost-v3';
+var CACHE = 'briefpost-v4';
 var ASSETS = ['./', './index.html', './hilfe.html', './style.css', './app.js', './scan.js', './vendor/jspdf.umd.min.js', './vendor/pdf-lib.min.js',
   './manifest.webmanifest', './icon-180.png', './icon-512.png'];
 
