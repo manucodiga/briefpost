@@ -490,10 +490,10 @@ async function makeBackup() {
     var ids = await p(os('images').getAllKeys());
     for (var i = 0; i < ids.length; i++) parts.push((i ? ',' : '') + JSON.stringify(await DB.get('images', ids[i])));
     parts.push(']}');
-    var blob = new Blob(parts, { type: 'application/json' });
+    var blob = new Blob(parts, { type: 'application/octet-stream' }); // nicht als Text, sonst legt iOS eine .txt dazu
     await setMeta('lastBackup', nowISO());
     closeModal();
-    await deliverFile(blob, 'briefpost-backup-' + todayISO() + '.json', 'Backup (' + letters.length + ' Briefe, ' + ids.length + ' Seiten)');
+    await deliverFile(blob, 'briefpost-backup-' + todayISO() + '.backup', 'Backup (' + letters.length + ' Briefe, ' + ids.length + ' Seiten)');
     renderBackupBanner(); if (!$('#v-settings').hidden) renderSettings();
   } catch (e) { errBox(e); }
 }
