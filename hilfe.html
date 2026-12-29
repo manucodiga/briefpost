@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="de-CH">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#2b5d8a">
+<link rel="apple-touch-icon" href="icon-180.png">
+<title>Briefpost – Anleitung</title>
+<style>
+:root { --bg:#f3f4f2; --fg:#1d2421; --muted:#6b7570; --card:#fff; --line:#dfe3e0; --accent:#2b5d8a; --accent-fg:#fff; --warn-bg:#fff4d6; --warn-fg:#6b4e00; --info-bg:#e6eef6; }
+@media (prefers-color-scheme: dark) {
+  :root { --bg:#121614; --fg:#e8ece9; --muted:#9aa49f; --card:#1d2320; --line:#2e3632; --accent:#6aa6dc; --accent-fg:#0b1512; --warn-bg:#3a3011; --warn-fg:#f3d784; --info-bg:#17263a; }
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin:0; background:var(--bg); color:var(--fg); font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; -webkit-text-size-adjust:100%;
+  padding: env(safe-area-inset-top) 0 calc(24px + env(safe-area-inset-bottom)); }
+.top { position:sticky; top:0; z-index:5; background:var(--card); border-bottom:1px solid var(--line); padding:10px 16px; display:flex; align-items:center; gap:12px; padding-top: calc(10px + env(safe-area-inset-top)); margin-top: calc(-1 * env(safe-area-inset-top)); }
+.top a { color:var(--accent); text-decoration:none; font-weight:600; white-space:nowrap; }
+.top b { flex:1; text-align:center; margin-right:60px; }
+main { max-width:680px; margin:0 auto; padding:8px 16px; }
+h1 { font-size:24px; margin:16px 0 4px; }
+h2 { font-size:20px; margin:32px 0 8px; padding-top:8px; border-top:2px solid var(--line); scroll-margin-top:60px; }
+h3 { font-size:17px; margin:20px 0 6px; scroll-margin-top:60px; }
+p, li { margin:6px 0; }
+ul, ol { padding-left:22px; }
+a { color:var(--accent); }
+.muted { color:var(--muted); }
+.toc { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:10px 14px; }
+.toc ol { margin:0; padding-left:20px; }
+.toc li { margin:3px 0; }
+.box { border-radius:10px; padding:10px 12px; margin:12px 0; font-size:15px; }
+.tip { background:var(--info-bg); }
+.warn { background:var(--warn-bg); color:var(--warn-fg); }
+.btnlike { display:inline-block; background:var(--card); border:1px solid var(--line); border-radius:7px; padding:0 6px; font-size:14px; white-space:nowrap; }
+table { width:100%; border-collapse:collapse; font-size:14px; margin:10px 0; background:var(--card); border-radius:8px; overflow:hidden; }
+th, td { text-align:left; vertical-align:top; padding:7px 8px; border-bottom:1px solid var(--line); }
+th { background:var(--line); }
+td.n { text-align:right; white-space:nowrap; font-variant-numeric:tabular-nums; }
+tr.tot td { font-weight:700; }
+.calc td { border:0; padding:3px 8px; }
+.calc tr.tot td { border-top:1px solid var(--fg); }
+.foot { margin-top:40px; font-size:13px; color:var(--muted); }
+</style>
+</head>
+<body>
+<div class="top"><a href="./">‹ Zur App</a><b>Anleitung</b></div>
+<main>
+<h1>Briefpost – Anleitung</h1>
+<p class="muted">Briefe fotografieren, ablegen und als To-do-Liste abarbeiten. Alles bleibt auf deinem iPhone, auch offline.</p>
+
+<div class="toc"><ol>
+  <li><a href="#idee">Die Idee</a></li>
+  <li><a href="#installieren">Installieren</a></li>
+  <li><a href="#erfassen">Brief erfassen</a></li>
+  <li><a href="#liste">Die Offen-Liste</a></li>
+  <li><a href="#suchen">Alle Briefe und Suche</a></li>
+  <li><a href="#teilen">Brief weitergeben</a></li>
+  <li><a href="#backup">Backup und neues iPhone</a></li>
+  <li><a href="#tipps">Tipps und Grenzen</a></li>
+</ol></div>
+
+<h2 id="idee">1. Die Idee</h2>
+<p>Jeder Brief wird einmal fotografiert und kommt dann in eine von zwei Schubladen:</p>
+<ul>
+  <li><b>Zu erledigen:</b> Er steht auf der <b>Offen-Liste</b>, bis du ihn abhakst (bezahlen, unterschreiben, antworten, Termin abmachen …).</li>
+  <li><b>Nur ablegen:</b> Er ist archiviert und durchsuchbar, steht aber nicht auf der Liste (z.&nbsp;B. Kontoauszug, Police, Info-Schreiben).</li>
+</ul>
+<p>Das Papier kannst du danach wegwerfen, ausser bei Dokumenten, die im Original aufbewahrt werden müssen (siehe <a href="#tipps">Tipps</a>).</p>
+
+<h2 id="installieren">2. Installieren</h2>
+<ol>
+  <li>Adresse der App in <b>Safari</b> öffnen.</li>
+  <li><span class="btnlike">⋯</span> → <b>Teilen</b> → <b>Zum Home-Bildschirm</b> → «Als Web-App öffnen» eingeschaltet lassen → <b>Hinzufügen</b>.</li>
+  <li>Ab jetzt immer über das Symbol <b>Briefpost</b> öffnen. Die Daten gehören zu diesem Symbol.</li>
+</ol>
+<p>Updates: App einmal ganz schliessen und wieder öffnen.</p>
+
+<h2 id="erfassen">3. Brief erfassen</h2>
+<ol>
+  <li><span class="btnlike">📷 Brief fotografieren</span> → erste Seite fotografieren.</li>
+  <li>Weitere Seiten mit <span class="btnlike">📷 Seite</span>. Antippen eines Vorschaubilds zeigt es gross, ✕ entfernt es.</li>
+  <li><b>Absender</b> (schlägt frühere Absender vor), <b>Betreff</b>, <b>Kategorie</b>. Das Datum «Erhalten am» ist heute.</li>
+  <li><b>Zu erledigen</b> oder <b>Nur ablegen</b> wählen. Bei «Zu erledigen» optional notieren, <b>was zu tun ist</b>, und eine <b>Frist</b> setzen, mit den Knöpfen +1 Woche, +2 Wochen, +30 Tage geht das schnell.</li>
+  <li><b>Sichern</b>.</li>
+</ol>
+<p>PDFs aus E-Mails: Anhang im Mail → Teilen → <b>In Dateien sichern</b> → in der App <span class="btnlike">📄 PDF / Datei</span>. Das PDF wird im Original gespeichert.</p>
+<p>Nichts Fotografierbares, aber etwas zu erledigen (z.&nbsp;B. ein Anruf)? <span class="btnlike">✎ Ohne Foto</span>.</p>
+
+<h2 id="liste">4. Die Offen-Liste</h2>
+<p>Hier steht alles, was «zu erledigen» und noch nicht abgehakt ist, sortiert nach Dringlichkeit:</p>
+<ul>
+  <li><b>Überfällig / heute</b> (rot)</li>
+  <li><b>Nächste 7 Tage</b></li>
+  <li><b>Später</b></li>
+  <li><b>Ohne Frist</b> (älteste zuerst)</li>
+</ul>
+<p>Erledigt? Auf den <b>Kreis links</b> tippen. Aus Versehen? Im Hinweis unten <b>Rückgängig</b>. Die Zahl im Tab «Offen» zeigt, wie viele Briefe noch offen sind.</p>
+<p>Einen Brief antippen öffnet ihn: Fotos ansehen, Angaben ändern, <b>Als erledigt markieren</b> oder <b>Wieder öffnen</b>.</p>
+<div class="box tip">Tipp: Bei einer Rechnung, die du per Dauerauftrag oder später bezahlst, als Frist das Zahlungsdatum setzen und «bezahlen» als To-do notieren.</div>
+
+<h2 id="suchen">5. Alle Briefe und Suche</h2>
+<p>Im Tab <span class="btnlike">Alle Briefe</span> findest du jeden Brief, neueste zuerst. Suchen geht nach Absender, Betreff, To-do, Notiz, Kategorie und Datum. Filtern nach Kategorie und Status (offen, erledigt, nur abgelegt).</p>
+<p>Die Kategorien kannst du unter <span class="btnlike">Einstellungen</span> anpassen, eine pro Zeile.</p>
+
+<h2 id="teilen">6. Brief weitergeben</h2>
+<p>Brief öffnen → <b>Als PDF teilen / sichern …</b>. Alle Seiten werden zu einem PDF zusammengefügt, das du per Mail an die Steuerverwaltung, Versicherung oder Treuhand schicken oder in Proton Drive sichern kannst.</p>
+
+<h2 id="backup">7. Backup und neues iPhone</h2>
+<div class="box warn">Die Briefe liegen <b>nur auf diesem iPhone</b>. Löschst du die App oder die Safari-Daten, sind sie weg. Die App erinnert dich alle 14 Tage an ein Backup.</div>
+<ol>
+  <li><span class="btnlike">Einstellungen</span> → <b>Backup erstellen</b> → <b>Teilen / Sichern …</b> → <b>In Dateien sichern</b> → Proton Drive → Ordner <code>Briefpost</code> → Sichern.</li>
+  <li>Neues iPhone: App installieren → <span class="btnlike">Einstellungen</span> → <b>Backup einlesen …</b> → die neueste Backupdatei aus Proton Drive wählen.</li>
+</ol>
+
+<h2 id="tipps">8. Tipps und Grenzen</h2>
+<ul>
+  <li><b>Originale aufbewahren:</b> Verträge mit Unterschrift, Urkunden, Ausweise, Grundbuch- und Erbschaftsdokumente, Zeugnisse und Dokumente mit Unterschrift einer Behörde besser im Original behalten. Das Foto ist dann deine Arbeitskopie.</li>
+  <li><b>Erinnerungen:</b> Die App kann keine Push-Mitteilungen schicken, dafür bräuchte sie einen Server. Öffne sie einfach regelmässig, z.&nbsp;B. jeden Sonntag. Wer will, setzt sich bei wichtigen Fristen zusätzlich eine Erinnerung in der iPhone-App «Erinnerungen».</li>
+  <li><b>Löschen</b> ist endgültig. Für erledigte Briefe ist das nicht nötig, sie bleiben einfach im Archiv.</li>
+  <li><b>Speicher:</b> Ein Brief mit zwei Seiten braucht etwa 0,5 MB. Tausend Briefe sind also gut machbar.</li>
+</ul>
+<p class="foot">Briefpost ist Open Source. Keine Daten verlassen dein Gerät.</p>
+</main>
+</body>
+</html>

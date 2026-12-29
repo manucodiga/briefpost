@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="de-CH">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Briefpost">
+<meta name="theme-color" content="#2b5d8a">
+<meta name="robots" content="noindex, nofollow">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="stylesheet" href="style.css">
+<title>Briefpost</title>
+</head>
+<body>
+
+<header class="top">
+  <h1>Briefpost</h1>
+  <a href="hilfe.html" class="helplink" aria-label="Hilfe">?</a>
+</header>
+
+<main>
+  <!-- Offen -->
+  <section id="v-open" class="view">
+    <div id="backupBanner" class="banner" hidden></div>
+    <button class="btn primary big" id="quickPhoto">📷 Brief fotografieren</button>
+    <div class="row2">
+      <button class="btn" id="quickPdf">📄 PDF / Datei</button>
+      <button class="btn" id="quickEmpty">✎ Ohne Foto</button>
+    </div>
+    <div id="openGroups"></div>
+    <p id="openEmpty" class="empty" hidden>🎉 Alles erledigt – nichts Offenes.</p>
+  </section>
+
+  <!-- Alle -->
+  <section id="v-all" class="view" hidden>
+    <input type="search" id="search" placeholder="Suchen (Absender, Betreff, Notiz …)" autocomplete="off">
+    <div class="row2">
+      <select id="fltCat"></select>
+      <select id="fltState">
+        <option value="">Alle</option>
+        <option value="open">Offen</option>
+        <option value="done">Erledigt</option>
+        <option value="file">Nur abgelegt</option>
+      </select>
+    </div>
+    <p id="allCount" class="small muted"></p>
+    <ul id="allList" class="list"></ul>
+  </section>
+
+  <!-- Einstellungen -->
+  <section id="v-settings" class="view" hidden>
+    <h2>Einstellungen</h2>
+    <a class="btn primary" href="hilfe.html" style="text-align:center;text-decoration:none">📖 Anleitung</a>
+    <div class="box">
+      <h3>Kategorien</h3>
+      <p class="small muted">Eine Kategorie pro Zeile. Bestehende Briefe behalten ihre Kategorie, auch wenn du sie hier entfernst.</p>
+      <textarea id="sCats" rows="10"></textarea>
+      <button class="btn" id="sCatsSave">Kategorien speichern</button>
+    </div>
+    <div class="box">
+      <h3>Datensicherung</h3>
+      <p class="small">Alle Daten liegen <b>nur auf diesem Gerät</b>. Wird die App gelöscht oder Safari-Daten entfernt, sind sie weg. Mach regelmässig ein Backup und sichere es in Proton Drive («In Dateien sichern» → Proton Drive → Ordner Briefpost).</p>
+      <p id="backupInfo" class="small muted"></p>
+      <button class="btn primary" id="backupBtn">Backup erstellen</button>
+      <button class="btn" id="importBtn">Backup einlesen …</button>
+      <input type="file" id="importFile" accept=".json,application/json" hidden>
+      <p id="storageInfo" class="small muted"></p>
+    </div>
+  </section>
+</main>
+
+<nav class="tabs">
+  <button data-view="v-open" class="on">Offen <span id="openCount" class="count" hidden></span></button>
+  <button data-view="v-all">Alle Briefe</button>
+  <button data-view="v-settings">Einstellungen</button>
+</nav>
+
+<!-- Brief erfassen / bearbeiten -->
+<div id="sheet" class="sheet" hidden>
+  <div class="sheet-head">
+    <button class="link" id="fCancel">Abbrechen</button>
+    <b id="fHead">Neuer Brief</b>
+    <button class="link strong" id="fSave">Sichern</button>
+  </div>
+  <div class="sheet-body">
+    <div class="imgs" id="fImgs"></div>
+    <div class="row2 row3">
+      <button class="btn" id="fCam">📷 Seite</button>
+      <button class="btn" id="fLib">🖼 Bild</button>
+      <button class="btn" id="fPdf">📄 PDF</button>
+    </div>
+
+    <label>Absender<input id="fSender" list="senders" autocomplete="off" placeholder="z.B. Steueramt, Krankenkasse"></label>
+    <datalist id="senders"></datalist>
+    <label>Betreff<input id="fTitle" autocomplete="off" placeholder="z.B. Prämienrechnung Januar"></label>
+    <label>Kategorie<select id="fCat"></select></label>
+    <label>Erhalten am<input type="date" id="fRecv"></label>
+
+    <div class="lbl">Was passiert damit?</div>
+    <div class="seg" id="fMode">
+      <button data-v="todo" class="on">Zu erledigen</button>
+      <button data-v="file">Nur ablegen</button>
+    </div>
+    <div id="fTodoWrap">
+      <label>Was ist zu tun? (optional)<input id="fTask" autocomplete="off" placeholder="z.B. bezahlen, unterschreiben, anrufen"></label>
+      <label>Frist (optional)<input type="date" id="fDue"></label>
+      <div class="chips" id="fDueQuick">
+        <button data-d="7">+1 Woche</button><button data-d="14">+2 Wochen</button><button data-d="30">+30 Tage</button><button data-d="">keine</button>
+      </div>
+    </div>
+    <label>Notiz (optional)<textarea id="fNote" rows="3"></textarea></label>
+
+    <p id="fMeta" class="small muted"></p>
+    <button class="btn primary" id="fDone" hidden>✓ Als erledigt markieren</button>
+    <button class="btn" id="fReopen" hidden>↺ Wieder öffnen</button>
+    <button class="btn" id="fShare" hidden>Als PDF teilen / sichern …</button>
+    <button class="btn danger" id="fDelete" hidden>Brief löschen</button>
+  </div>
+</div>
+
+<div id="modal" class="modal" hidden><div class="modal-box" id="modalBox"></div></div>
+<div id="viewer" class="viewer" hidden><img id="viewerImg" alt="Brief"></div>
+<div id="toast" class="toast" hidden></div>
+
+<input type="file" id="camInput" accept="image/*" capture="environment" hidden>
+<input type="file" id="libInput" accept="image/*" multiple hidden>
+<input type="file" id="pdfInput" accept="application/pdf,.pdf" multiple hidden>
+
+<script src="app.js"></script>
+</body>
+</html>
