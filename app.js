@@ -464,7 +464,7 @@ async function deliverFile(blob, name, label) {
   var size = blob.size > 1048576 ? (blob.size / 1048576).toFixed(1) + ' MB' : Math.ceil(blob.size / 1024) + ' KB';
   await modal('<p><b>' + esc(label) + ' ist bereit</b><br><span class="small muted">' + esc(name) + ' · ' + size + '</span></p>', [
     canShare ? { label: 'Teilen / Sichern …', cls: 'primary', onClick: function (done) {
-      navigator.share({ files: [file], title: name }).then(function () { done(true); }).catch(function (err) { if (err && err.name !== 'AbortError') toast('Teilen fehlgeschlagen: ' + err.message); });
+      navigator.share({ files: [file] }).then(function () { done(true); }).catch(function (err) { if (err && err.name !== 'AbortError') toast('Teilen fehlgeschlagen: ' + err.message); });
     } } : { label: 'Öffnen / Herunterladen', cls: 'primary', onClick: function () {
       var a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
     } },
