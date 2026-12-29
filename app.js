@@ -485,30 +485,75 @@ async function makeBackup() {
   busy('Backup wird erstellt …');
   try {
     var letters = await DB.all('letters');
-    var parts = ['{"app":"briefpost","version":1,"exportedAt":' + JSON.stringify(nowISO()) + ',"settings":' + JSON.stringify(S.settings || {}) +
-      ',"letters":' + JSON.stringify(letters) + ',"images":['];
+    // ZIP: daten.json (alle Angaben) + briefe/JAHR/… als echte JPG- und PDF-Dateien
+    var byImg = {};
+    letters.forEach(function (l) { (l.images || []).forEach(function (id, k) { byImg[id] = { l: l, k: k + 1 }; }); });
+    var z = Zip.writer(), list = [];
     var ids = await p(os('images').getAllKeys());
-    for (var i = 0; i < ids.length; i++) parts.push((i ? ',' : '') + JSON.stringify(await DB.get('images', ids[i])));
-    parts.push(']}');
-    var blob = new Blob(parts, { type: 'application/octet-stream' }); // nicht als Text, sonst legt iOS eine .txt dazu
+    for (var i = 0; i < ids.length; i++) {
+      var im = await DB.get('images', ids[i]);
+      if (!im || !im.data) continue;
+      var x = Zip.extOf(im.data), ref = byImg[im.id], path;
+      if (ref) {
+        var r = ref.l.received || '';
+        path = 'briefe/' + (r.slice(0, 4) || 'ohne-datum') + '/' + ([r, Zip.safe(ref.l.sender, 30), Zip.safe(ref.l.title, 40)].filter(Boolean).join('_') || 'Brief') + '_' + ref.k + '.' + x.ext;
+      } else path = 'briefe/ohne-brief/' + im.id + '.' + x.ext;
+      path = z.add(path, dataToBytes(im.data), ref && ref.l.received ? new Date(ref.l.received + 'T12:00:00') : null);
+      var meta = {};
+      for (var key in im) if (key !== 'data') meta[key] = im[key];
+      meta.file = path; meta.type = x.type;
+      list.push(meta);
+    }
+    var data = { app: 'briefpost', version: 2, format: 'zip', exportedAt: nowISO(), settings: S.settings || {}, letters: letters, images: list };
+    z.add('daten.json', JSON.stringify(data));
+    z.add('LIESMICH.txt', 'Briefpost-Backup vom ' + fmtDateTime(data.exportedAt) + '\r\n\r\n' +
+      'daten.json  – alle Briefe mit Absender, Betreff, To-do, Frist, Status und die Einstellungen\r\n' +
+      'briefe/     – alle Fotos und PDFs, nach Jahr geordnet (Datum_Absender_Betreff_Seite)\r\n\r\n' +
+      'Zum Wiederherstellen: Briefpost → Einstellungen → Backup einlesen → diese ZIP-Datei wählen.\r\n');
+    var blob = z.finish('application/zip');
     await setMeta('lastBackup', nowISO());
     closeModal();
-    await deliverFile(blob, 'briefpost-backup-' + todayISO() + '.backup', 'Backup (' + letters.length + ' Briefe, ' + ids.length + ' Seiten)');
+    await deliverFile(blob, 'briefpost-backup-' + todayISO() + '.zip', 'Backup (' + letters.length + ' Briefe, ' + list.length + ' Dateien)');
     renderBackupBanner(); if (!$('#v-settings').hidden) renderSettings();
   } catch (e) { errBox(e); }
 }
+// Bilder aus dem ZIP einzeln in die Datenbank schreiben (nie alles auf einmal im Speicher)
+async function importZipImages(zip, prefix, metas) {
+  var missing = 0;
+  for (var i = 0; i < metas.length; i++) {
+    var m = metas[i], en = zip.get(prefix + m.file);
+    if (!en) { missing++; continue; }
+    var rec = {};
+    for (var k in m) if (k !== 'file' && k !== 'type') rec[k] = m[k];
+    rec.data = await Zip.blobToDataURL(await en.blob(m.type));
+    await DB.write(['images'], function (o) { o('images').put(rec); });
+  }
+  return missing;
+}
 async function importBackup(file) {
   try {
-    var data = JSON.parse(await readAs(file, 'text'));
+    var zip = await Zip.read(file), data, prefix = '';
+    if (zip) {
+      var dj = zip.find('daten.json');
+      if (!dj) throw new Error('In der ZIP-Datei fehlt «daten.json». Ist das ein Briefpost-Backup?');
+      prefix = dj.name.slice(0, dj.name.length - 'daten.json'.length);
+      data = JSON.parse(await dj.text());
+    } else {
+      try { data = JSON.parse(await readAs(file, 'text')); } catch (_) { throw new Error('Diese Datei ist kein Backup (weder ZIP- noch JSON-Backup).'); }
+    }
     if (data.app !== 'briefpost') throw new Error('Das ist keine Briefpost-Backupdatei.');
     if (!(await confirmBox('Backup vom ' + fmtDateTime(data.exportedAt) + ' einlesen? ' + data.letters.length + ' Briefe. Briefe mit gleicher ID werden durch die Version aus dem Backup ersetzt, alles andere bleibt.', 'Einlesen'))) return;
-    busy('Backup wird eingelesen …');
+    busy('Backup wird eingelesen … Bei vielen Briefen kann das eine Weile dauern.');
+    var missing = zip ? await importZipImages(zip, prefix, data.images) : 0;
     await DB.write(['letters', 'images', 'meta'], function (o) {
-      data.images.forEach(function (x) { o('images').put(x); });
+      if (!zip) data.images.forEach(function (x) { o('images').put(x); });
       data.letters.forEach(function (x) { o('letters').put(x); });
       if (data.settings && !(S.settings.cats && S.settings.cats.length)) o('meta').put({ key: 'settings', value: data.settings });
     });
-    await load(); await refresh(); closeModal(); toast('Backup eingelesen'); renderSettings();
+    await load(); await refresh(); closeModal();
+    if (missing) modal('<p><b>Backup eingelesen</b></p><p>' + missing + ' Datei(en) fehlten in der ZIP-Datei und konnten nicht wiederhergestellt werden.</p>');
+    else toast('Backup eingelesen');
+    renderSettings();
   } catch (e) { errBox(e); }
 }
 

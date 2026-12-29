@@ -1,6 +1,6 @@
 // Offline-Cache. Nach Änderungen an der App die Versionsnummer erhöhen.
-var CACHE = 'briefpost-v6';
-var ASSETS = ['./', './index.html', './hilfe.html', './style.css', './app.js', './scan.js', './vendor/jspdf.umd.min.js', './vendor/pdf-lib.min.js',
+var CACHE = 'briefpost-v8';
+var ASSETS = ['./', './index.html', './hilfe.html', './style.css', './app.js', './scan.js', './zip.js', './vendor/jspdf.umd.min.js', './vendor/pdf-lib.min.js',
   './manifest.webmanifest', './icon-180.png', './icon-512.png'];
 
 self.addEventListener('install', function (e) {
